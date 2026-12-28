@@ -26,8 +26,12 @@ import os
 import sys
 
 NL = chr(10)
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))          # 自建skill优化/
-TRUTH = "C:/Users/37533/Desktop/workspace/焚诀/eval/truth_constants.json"  # 现读：注入面清单与硬顶的唯一来源
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)                                                # 自建skill优化/
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import _lib  # noqa: E402  (同目录共用库：路径解析单一来源)
+TRUTH = _lib.TRUTH_CONSTANTS                                                # 现读：注入面清单与硬顶的唯一来源
 SWAPPED = ("A-prompt-better", "frontend-skill")                            # r304 实测「空过」涉及的两件
 
 
@@ -66,7 +70,7 @@ def measure(paths):
         if os.path.isfile(p):
             n = os.path.getsize(p)
             tot += n
-            rows.append((f.get_id() if False else "", p, n))
+            rows.append(("", p, n))
         else:
             rows.append(("", p, None))
     return tot, rows

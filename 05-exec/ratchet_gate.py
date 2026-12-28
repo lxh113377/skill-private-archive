@@ -32,12 +32,15 @@ from datetime import datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+import _lib  # noqa: E402  (同目录共用库：路径解析单一来源)
 WS = HERE.parent
 BENCH = WS / "06-benchmark"
 GS = Path(r"D:\global_skills")
 PROJ_SHELL = WS / "AGENTS.md"
 DEFAULT_BASELINE = BENCH / "inject_ratchet_baseline.json"
-TRUTH_CONSTANTS = Path(r"C:\Users\37533\Desktop\workspace\焚诀\eval\truth_constants.json")
+TRUTH_CONSTANTS = Path(_lib.TRUTH_CONSTANTS)
 
 _NAME_DATE_RE = re.compile(r'(20\d\d-\d\d-\d\d)([a-z]?)')
 # r195：本仓另一族命名把时间戳写成紧凑形态（debt_aging_r_autoregen_20261024_021326.json），

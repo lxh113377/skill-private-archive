@@ -1626,7 +1626,8 @@ GATES = [
         "script": "r241_gh_billing_face.py",
         "argv": ["--json", "06-benchmark/gh_billing_latest.json"],
         "pass_token": "[GHBILL:PASS]",
-        "portable": True,
+        "portable": False,
+        "not_portable_reason": "需本机已登录的 GitHub CLI 用户凭据（/user 与计费端点）；CI 无用户凭据与计费权限。",
         "covers": ["GitHub 官方计费用量（/users/{u}/settings/billing/usage 的 usageItems 聚合）",
                    "端点不可达/凭据问题 ⇒ UNVERIFIED rc=2；本期无用量 ⇒ MEASURED 且 items=0（不是取不到）"],
         "why": "r241 建了官方计费面但没进表 ⇒ 产物只在手工跑时更新；名册第 ⑤ 列的 GitHub 数取它（与 r249 同族）。",
@@ -1636,7 +1637,8 @@ GATES = [
         "script": "r242_turnstile_usage_face.py",
         "argv": ["--json", "06-benchmark/turnstile_usage_latest.json"],
         "pass_token": "[TURNSTILE:PASS]",
-        "portable": True,
+        "portable": False,
+        "not_portable_reason": "需本机 wrangler OAuth 凭据访问 Cloudflare GraphQL；CI 无该凭据。",
         "covers": ["Turnstile 官方用量（account.turnstileAdaptiveGroups；日期参数名运行时自省）",
                    "自省失败/端点不可达 ⇒ UNVERIFIED rc=2"],
         "why": "同 r241：建了面未进表 ⇒ 名册第 ⑤ 列 Turnstile 数会陈旧。",
@@ -1646,7 +1648,8 @@ GATES = [
         "script": "r209_route_truth_measure.py",
         "argv": ["--json", "06-benchmark/route_truth_latest.json"],
         "pass_token": "[ROUTETRUTH:OK]",
-        "portable": True,
+        "portable": False,
+        "not_portable_reason": "需本机同侪仓「焚诀」的 eval/unified_router.py 与 BGE 模型；CI 无该树与模型。",
         "covers": ["召回真值面（名册的任务↔skill 对照源）"],
         "why": "名册读 route_truth_latest.json，其产出者 r209 原不在表 ⇒ 该件停在 10-25 03:36（陈旧约一天）；实跑 30s。",
     },
@@ -1660,7 +1663,8 @@ GATES = [
         "argv": ["--json", "06-benchmark/free_tool_roster_latest.json",
                  "--md", "06-benchmark/free_tool_roster_latest.md"],
         "pass_token": "[ROSTER:OK]",
-        "portable": True,
+        "portable": False,
+        "not_portable_reason": "读本机 D:/global_skills 与同轮第 67 门矩阵/第 94 门工作流产物；CI 无该受管根与同轮产物。",
         "covers": [
             "四层读数：skill 目录两把尺 / 工作流真调用 / 项目仓（含注释质量拆分）/ 读数面真状态",
             "零层归因必须带白名单类别与 why+evidence；无读数面的工具必须具名理由",
@@ -1679,7 +1683,8 @@ GATES = [
         "script": "r237_roster_audit.py",
         "argv": ["--json", "06-benchmark/roster_audit_latest.json"],
         "pass_token": "[ROSTER-AUDIT:PASS]",
-        "portable": True,
+        "portable": False,
+        "not_portable_reason": "读本机 D:/global_skills 与外部项目仓，且依赖第 67 门矩阵同轮重算；CI 无这些外部面。",
         "covers": [
             "层1 提到/代码级件数、层2 工作流真调用、层3 项目仓命中 —— 逐工具与名册对账",
             "遍历/扩展名/探针与外来面剪枝/计数口径全部另写（只共用 TOOLS 正则源这一契约）",
@@ -1804,6 +1809,22 @@ GATES = [
         "why": "需求3 的对比矩阵此前只有候选侧五维、没有同尺本地列（r113 §3.2 的人写 14 分是另一把尺），"
               "且 compat 890/937 打满分对排序零贡献未被守住。子代理判据写完不进门表 = W-46 死句柄同族，"
               "故由编排方注册常驻（第 111 门），每轮真跑复现漂移与 copyleft 敞口。",
+    },
+    {
+        # r302 夹具挂接：输入指纹三腿（保牙 / stale / 共存），原先未进任何执行路径（第 78 门抓出的孤儿）。
+        # 腿 b 已改为由跟踪矩阵记录确定性派生，不依赖未跟踪活缓存 ⇒ 跨机可复算（portable=True）。
+        "id": "r260_input_pin_fixtures",
+        "script": "r302_r260_input_pin_fixtures.py",
+        "argv": [],
+        "pass_token": "[R302:PASS]",
+        "portable": True,
+        "covers": [
+            "腿 a：同 pin + score5 被改一档 ⇒ mismatches>0 且 selfcheck_pass=False（量尺漂移仍有牙）",
+            "腿 b：真实 r225 候选记录 + 合成刷新侧（pin 不同）⇒ 判 stale_input 而非 mismatch",
+            "腿 c：pin 变与 pin 同+分变共存 ⇒ stale_input_n 与 mismatches 同时 ≥1 且互不吞并",
+        ],
+        "why": "r302 的输入指纹夹具写完却不在门表/引用/登记面，fixture_wiring_face 判为孤儿；"
+               "同时旧腿 b 依赖未跟踪活缓存（缓存刷新后干净检出必红）。挂门并确定性化后补上执行路径。",
     },
     {
         "id": "commit_msg_face",

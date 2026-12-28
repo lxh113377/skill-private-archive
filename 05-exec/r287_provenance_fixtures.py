@@ -4,11 +4,11 @@
 为什么必须有：基线分列能让历史 54 项不再判红，但同一改动也可能把门做成恒绿 —— 新增一项不可解析
 出处时它必须 FAIL 并点名，否则「基线」就是自我豁免的开关。
 '''
-import io, json, os, shutil, subprocess, tempfile
+import io, json, os, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-PY = 'C:/Users/37533/.workbuddy/binaries/python/envs/default/Scripts/python.exe'
+PY = sys.executable  # 解释器跟随当前进程，禁止写死已失效的 managed venv 绝对路径
 GATE = os.path.join(ROOT, '05-exec', 'r287_provenance_resolve.py')
 BASELINE = os.path.join(ROOT, '06-benchmark', 'r287_provenance_baseline.json')
 ok = 0

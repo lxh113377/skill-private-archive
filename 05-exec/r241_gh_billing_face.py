@@ -22,11 +22,27 @@ import argparse
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+
+
+def gh_cmd():
+    """解析可信 gh 可执行文件；避免裸名在 PATH 里被第三方包/空壳 junction 劫持。"""
+    env = (os.environ.get("GH_BIN") or "").strip()
+    if env and os.path.isfile(env):
+        return env
+    try:
+        import _lib
+        p = _lib.gh_cli()
+        if p:
+            return p
+    except Exception:
+        pass
+    return shutil.which("gh") or "gh"
 
 
 def gh_api(path, tries=3):
@@ -38,7 +54,7 @@ def gh_api(path, tries=3):
     last = (90, 'no attempt')
     for i in range(tries):
         try:
-            r = subprocess.run(['gh', 'api', path], capture_output=True, text=True,
+            r = subprocess.run([gh_cmd(), 'api', path], capture_output=True, text=True,
                                encoding='utf-8', errors='replace', timeout=120)
             out = ((r.stdout or '') + (r.stderr or ''))
             if r.returncode == 0:

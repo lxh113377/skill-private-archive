@@ -1,0 +1,119 @@
+{
+ "schema": "r302-input-pin-fixtures-v1",
+ "input_pin_version": "r302-pin-v1",
+ "legs": {
+  "a_scale_drift_keeps_teeth": {
+   "pins_equal": true,
+   "recorded_score5": {
+    "fc": 2,
+    "eff": 2,
+    "compat": 5,
+    "docs": 3,
+    "community": 3
+   },
+   "recomputed_score5": {
+    "fc": 3,
+    "eff": 2,
+    "compat": 5,
+    "docs": 3,
+    "community": 3
+   },
+   "mismatches": 1,
+   "stale_input_n": 0,
+   "unknown_n": 0,
+   "pinned_scored_n": 1,
+   "mismatch_examples": [
+    {
+     "slug": "fixture-leg-a",
+     "repo": "fixture/leg_a",
+     "rank": 0,
+     "recorded": {
+      "fc": 2,
+      "eff": 2,
+      "compat": 5,
+      "docs": 3,
+      "community": 3
+     },
+     "recomputed_cap_on": {
+      "fc": 3,
+      "eff": 2,
+      "compat": 5,
+      "docs": 3,
+      "community": 3
+     },
+     "recomputed_cap_off": {
+      "fc": 3,
+      "eff": 2,
+      "compat": 5,
+      "docs": 3,
+      "community": 3
+     }
+    }
+   ],
+   "selfcheck_pass": false,
+   "expect": "pins_equal=True 且 mismatches>0 且 selfcheck_pass=False",
+   "pass": true
+  },
+  "b_real_refreshed_repo_is_stale": {
+   "repo": "vercel-labs/agent-browser",
+   "recorded_skill_md_exact_n": 10,
+   "live_skill_md_exact_n": 11,
+   "recorded_pin": "06c0673ad09b6eb2",
+   "live_pin": "9c3611c3e6ef723d",
+   "pins_differ": true,
+   "changed_fields": [
+    "skill_md_n",
+    "skill_md_exact_n"
+   ],
+   "recorded_score5": {
+    "fc": 3,
+    "eff": 3,
+    "compat": 5,
+    "docs": 3,
+    "community": 4
+   },
+   "recomputed_score5": {
+    "fc": 4,
+    "eff": 3,
+    "compat": 5,
+    "docs": 3,
+    "community": 4
+   },
+   "stale_input_n": 1,
+   "stale_input_rank0_n": 1,
+   "stale_input_examples": [
+    {
+     "slug": "agent-browser",
+     "repo": "vercel-labs/agent-browser",
+     "rank": 0,
+     "recorded_pin": "06c0673ad09b6eb2",
+     "live_pin": "9c3611c3e6ef723d",
+     "changed_fields": [
+      "skill_md_n",
+      "skill_md_exact_n"
+     ]
+    }
+   ],
+   "mismatches": 0,
+   "unknown_n": 0,
+   "expect": "pins_differ=True 且 stale_input_n>=1 且 mismatches==0（不得读成漂移）",
+   "pass": true
+  },
+  "c_stale_and_drift_coexist": {
+   "stale_input_n": 1,
+   "mismatches": 1,
+   "pinned_scored_n": 1,
+   "stale_examples_repos": [
+    "fixture/leg_c_stale"
+   ],
+   "mismatch_examples_repos": [
+    "fixture/leg_c_drift"
+   ],
+   "stale_candidate_pins_differ": true,
+   "drift_candidate_pins_equal": true,
+   "expect": "stale_input_n>=1 且 mismatches>=1，两清单互不包含对方候选",
+   "pass": true
+  }
+ },
+ "status": "COMPLETE"
+}

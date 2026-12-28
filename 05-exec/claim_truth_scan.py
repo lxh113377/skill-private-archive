@@ -40,7 +40,7 @@ try:
 except Exception:
     _lib = None
 
-FENJUE = Path(r"C:\Users\37533\Desktop\workspace\焚诀")
+FENJUE = Path(_lib.FENJUE_ROOT) if _lib is not None else Path(r"C:\Users\37533\Desktop\workspace\焚诀")
 GS = Path(r"D:\global_skills")
 TRUTH = FENJUE / "eval" / "truth_constants.json"
 

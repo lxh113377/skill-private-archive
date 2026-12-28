@@ -39,15 +39,15 @@ from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import _lib  # noqa: E402  (同目录共用库：路径解析单一来源)
 BENCH = os.path.join(ROOT, "06-benchmark")
-FENJUE = r"C:\Users\37533\Desktop\workspace\焚诀"
-EVAL = os.path.join(FENJUE, "eval")
+FENJUE = _lib.FENJUE_ROOT
+EVAL = _lib.FENJUE_EVAL
 REGISTRY = os.path.join(FENJUE, "skill", "registry", "unified-skills-index.json")
 GS = r"D:\global_skills"
-PY_CANDIDATES = [
-    os.path.expanduser(r"~\.workbuddy\binaries\python\envs\default\Scripts\python.exe"),
-    r"C:\Program Files\Python312\python.exe",
-]
+PY_CANDIDATES = [sys.executable]  # 旧写死的 managed venv 已失效（launcher 在但 base 缺失）
 
 STATE_ORDER = ["STALE_EXPECT", "UNREGISTERED", "REAL_MISS", "UNDECIDABLE"]
 

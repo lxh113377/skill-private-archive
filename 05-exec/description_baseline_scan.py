@@ -33,7 +33,8 @@ except Exception:  # pragma: no cover - 保持脚本可独立运行
     _lib = None
 
 GS_ROOT = Path(r"D:\global_skills")
-TRUTH_CONSTANTS = Path(r"C:\Users\37533\Desktop\workspace\焚诀\eval\truth_constants.json")
+TRUTH_CONSTANTS = (Path(_lib.TRUTH_CONSTANTS) if _lib is not None
+                   else Path(r"C:\Users\37533\Desktop\workspace\焚诀\eval\truth_constants.json"))
 TRIGGER_RE = re.compile(
     r"触发|适用|用于|何时|使用场景|场景[：:]|不适用|当用户|需要(做|进行|生成|分析|创建|查)|"
     r"use\s+when|use\s+this|when\s+(the\s+)?user|when\s+working|triggers?\b|for\s+\S+\s+(tasks?|work)",

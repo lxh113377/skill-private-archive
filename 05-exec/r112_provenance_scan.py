@@ -37,8 +37,11 @@ from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import _lib  # noqa: E402  (同目录共用库：路径解析单一来源)
 AUTHORITY = r"D:\global_skills"
-REGISTRY = r"C:\Users\37533\Desktop\workspace\焚诀\skill\registry\unified-skills-index.json"
+REGISTRY = os.path.join(_lib.FENJUE_ROOT, "skill", "registry", "unified-skills-index.json")
 CORPUS = os.path.join(HERE, "r96_gh_raw.json")
 MARKET = r"C:\Users\37533\.workbuddy\skills-marketplace\skills"
 SCOPE_LIST = os.path.join(ROOT, "00-scope", "自建skill清单.md")

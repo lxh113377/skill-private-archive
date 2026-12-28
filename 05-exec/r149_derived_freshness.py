@@ -32,7 +32,10 @@ from datetime import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-EVAL_DIR = r'C:/Users/37533/Desktop/workspace/焚诀/eval'
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import _lib  # noqa: E402  (同目录共用库：路径解析单一来源)
+EVAL_DIR = _lib.FENJUE_EVAL
 # r151：selftest 内部要调 main() 取六态读数，用护栏防自递归。
 # （用可变容器而非 global 名，避开「global 先于使用」的语法约束）
 _SELF = {'on': False}

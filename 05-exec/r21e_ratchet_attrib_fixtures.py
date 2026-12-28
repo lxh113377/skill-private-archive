@@ -38,6 +38,14 @@ def load():
     return mo
 
 
+def load_spec(path, name):
+    """加载变异后的临时模块（供变异腿调用；旧版漏定义 ⇒ NameError 被 except 吞成假 PASS）。"""
+    spec = importlib.util.spec_from_file_location(name, path)
+    mo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mo)
+    return mo
+
+
 def main():
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -123,14 +131,30 @@ def main():
         ("多项增长拒绝失效", "if len(grows) > 1:", "if False:"),
         ("路径归一到 WS 失效（r114 缺陷本体）", "        rp = os.path.join(str(WS), rp)\n", "        rp = rp\n"),
     ]
+    _alt_path = str(TARGET)  # 本仓真实跟踪件且不在注入面内（比假的 D:\elsewhere 更能验「成员校验」）
+    _alt_commit = subprocess.run(["git", "-C", str(HERE), "rev-parse", "--short", "HEAD"],
+                                 capture_output=True, text=True, encoding="utf-8",
+                                 errors="replace").stdout.strip() or "055f9b5"
+
+    def _probe_path_cwd_bug(mm):
+        """变异后相对路径按 CWD 解析（r114 缺陷本体）⇒ 在非 WS 的 CWD 下必须被误拒。"""
+        old_cwd = os.getcwd()
+        td = tempfile.mkdtemp(prefix="rg_cwd_")
+        try:
+            os.chdir(td)
+            return mm.attribute_raise(old, base, _good_rel)[0] is False
+        finally:
+            os.chdir(old_cwd)
+
+    _second = int(base.get("claim_candidates") or 0) + 10  # 排在 inject_union_bytes 之后的指标
     probes = [
         lambda mm: mm.attribute_raise(old, base, [dict(good[0], delta=1)])[0] is True,
         lambda mm: mm.attribute_raise(old, base,
-                                      [dict(good[0], path=r"D:\elsewhere\x.md")])[0] is True,
+                                      [dict(good[0], path=_alt_path, commit=_alt_commit)])[0] is True,
         lambda mm: mm.attribute_raise(old, base, [])[0] is True,
-        lambda mm: mm.attribute_raise({"inject_union_bytes": old["inject_union_bytes"], "catalog_grand_chars": base["catalog_grand_chars"] + 10},
-                                      base, good)[0] is True,
-        lambda mm: mm.attribute_raise(old, base, _good_rel)[0] is True,
+        lambda mm: mm.attribute_raise({"inject_union_bytes": old["inject_union_bytes"],
+                                       "claim_candidates": _second}, base, good)[0] is True,
+        _probe_path_cwd_bug,
     ]
     flipped = 0
     for (name, bad_s, rep), probe in zip(muts, probes):
@@ -141,7 +165,11 @@ def main():
         os.close(fd)
         io.open(mp, "w", encoding="utf-8").write(src.replace(bad_s, rep, 1))
         try:
-            got = probe(load_spec(mp, "rg_mut"))
+            mm = load_spec(mp, "rg_mut")
+            # 临时件 __file__ 在 temp ⇒ 把定位常量还原成真实仓根，变异只影响被测逻辑本身
+            mm.WS = m.WS
+            mm.PROJ_SHELL = m.PROJ_SHELL
+            got = probe(mm)
             flipped += bool(got)
             ck("变异被拦：%s" % name, got)
         except Exception as e:

@@ -2,7 +2,7 @@
 '''r260 需求1（全面盘点）机器面汇总件生成器（只读取证，产物写白名单面）。
 所有数字来自本轮（2026-10-28）实跑读数，命令逐条记在 cmds 里以便复跑。'''
 import json, io, os, subprocess, datetime, collections
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) if False else r'C:\Users\37533\Desktop\workspace\skill焚诀\自建skill优化'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GS = r'D:\global_skills'
 scan = json.load(io.open(os.path.join(ROOT, '_temp/r260_scanout/scan_result.json'), encoding='utf-8'))['rows']
 link = json.load(io.open(os.path.join(ROOT, '_temp/r260_link_audit.json'), encoding='utf-8'))

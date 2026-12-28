@@ -43,8 +43,11 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import _lib  # noqa: E402  (同目录共用库：路径解析单一来源)
 GS = "D:/global_skills"
-EVAL_DIR = "C:/Users/37533/Desktop/workspace/\u711a\u8bc0/eval"
+EVAL_DIR = _lib.FENJUE_EVAL
 ROSTER = os.path.join(ROOT, "00-scope", "\u81ea\u5efaskill\u6e05\u5355.md")
 PROBES = os.path.join(ROOT, "06-benchmark", "recall_probe_registry.json")
 BASELINE = os.path.join(ROOT, "06-benchmark", "recall_wiring_baseline.json")

@@ -69,7 +69,10 @@ def main(argv=None):
         res['state'] = 'UNVERIFIED'
         res['why'] = '本机 wrangler OAuth 凭据取不到（whoami 可核）'
     else:
-        names, why = introspect_filter_fields(P.gql, tok)
+        try:
+            names, why = introspect_filter_fields(P.gql, tok)
+        except Exception as e:
+            names, why = None, '自省请求异常：%r' % (e,)
         res['filter_inputs_n'] = (len(names) if names else None)
         if names is None:
             res['state'] = 'UNVERIFIED'

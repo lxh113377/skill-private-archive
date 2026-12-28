@@ -5,7 +5,8 @@ r339 提交面机械门（R338-3 兑现）：提交信息「声称的内容」�
 为什么必须有（一手 6 次同族：r321 五次 + r338 一次写「见提交面 DECOMPOSE.md」而那笔没该文件）：
 附二 §6 的「先数后写」是人肉纪律，被违反 6 次就说明它该机械化。
 
-  C1 计数对账：信息含「本笔 N 个条目」⇒ N 必须 == 该笔 show --name-only 实际文件数，否则 RED。
+  C1 计数对账：信息含「本笔 N 个条目」⇒ N 必须 == 该笔 show --name-only 实际文件数，否则 RED；
+     也支持「本笔 N 新增 + M 修改，合计 T 件」写法：T 必须 == 实际数且 T == N+M，分项矛盾也判红。
   C2 声称路径对账：±30 字内出现声称动词的仓内路径必须在该笔清单内，缺 ⇒ RED（r338 形态）。
   C3 普通提及（无声称动词）⇒ advisory，不判红（引用没改动的件是常态；全判红=恒红门，r260 教训）。
 外部路径（D:/、C:/、http、焚诀/）永不进 C2。信息无「本笔 N」声明 ⇒ C1 记 N/A（没声明不可对账，
@@ -13,10 +14,21 @@ r339 提交面机械门（R338-3 兑现）：提交信息「声称的内容」�
 
 正则刻意不用反斜杠转义（[0-9]/[ ] 形态 + 直接写 CJK 字面），避免中文 Windows 下的引号与转义双坑。
 """
-import argparse, io, json, os, re, subprocess, sys
+import argparse, io, json, os, re, shutil, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GIT = r"C:/Program Files/Git/bin/git.exe"
+
+
+def find_git():
+    """跨平台解析 git 可执行文件；找不到时退回 argv 名，由 git() 记 UNVERIFIED。"""
+    for env in ("GIT_BIN", "GIT"):
+        p = (os.environ.get(env) or "").strip()
+        if p and os.path.isfile(p):
+            return p
+    return shutil.which("git") or "git"
+
+
+GIT = find_git()
 
 PATH_PAT = ("(?:0[0-9]-[a-z]+|_repro|_temp|memory|archive|docs)/"
             "[A-Za-z0-9_一-鿿./-]+"
@@ -24,7 +36,9 @@ PATH_PAT = ("(?:0[0-9]-[a-z]+|_repro|_temp|memory|archive|docs)/"
 PATH_RE = re.compile(PATH_PAT)
 EXT_PAT = "^(?:[A-Za-z]:/|https?://|焚诀/)"
 EXT_RE = re.compile(EXT_PAT, re.IGNORECASE)
-CLAIM_RE = re.compile("本笔 *[（(]* *([0-9]+)")
+CLAIM_RE = re.compile(r"本笔\s*[（(]*\s*([0-9]+)")
+TOTAL_RE = re.compile(r"合计\s*([0-9]+)\s*(?:件|个|条)?")
+PART_RE = re.compile(r"([0-9]+)\s*(?:个)?\s*(?:新增|修改|删除|改动|文件)")
 CLAIM_VERBS = ["卡先落", "见提交面", "入库", "落盘", "已落", "并入", "新增件", "常驻", "写进",
                "接进", "入门表", "已建", "补链落盘", "已写入", "落地", "登册", "迁"]
 WINDOW = 30
@@ -33,12 +47,50 @@ NAMED_RE = re.compile("卡先落[于 ]+r?(?:[0-9a-f]{7,40}|[0-9]{2,4})")
 
 
 def git(*args):
-    r = subprocess.run([GIT, "-c", "core.quotepath=false", "-C", ROOT] + list(args),
-                       capture_output=True, text=True, encoding="utf-8", errors="replace",
-                       timeout=60)
+    try:
+        r = subprocess.run([GIT, "-c", "core.quotepath=false", "-C", ROOT] + list(args),
+                           capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           timeout=60)
+    except OSError:
+        return None
     if r.returncode != 0:
         return None
     return (r.stdout or "").strip()
+
+
+def declared_total(msg):
+    """从提交信息抽取 C1 声明总数。
+
+    支持两种真实写法：
+      · 「本笔 18 个条目」→ 18；
+      · 「本笔 153 新增 + 38 修改，合计 191 件」→ 合计 191（并校验 153+38==191，
+        分项相加与合计不等即判 MISMATCH，防止用合计掩盖分项错误）。
+    无「合计」但写了分项和（如「本笔 5 新增 + 3 修改」）时取分项和。
+    返回 (declared, detail)；detail 非空表示声明本身自相矛盾，调用方必须判红。
+    """
+    m = CLAIM_RE.search(msg or "")
+    if not m:
+        return None, None
+    line_start = msg.rfind("\n", 0, m.start()) + 1
+    line_end = msg.find("\n", m.end())
+    if line_end < 0:
+        line_end = len(msg)
+    tail = msg[line_start:line_end]
+    m2 = CLAIM_RE.search(tail)
+    tail = tail[m2.start():] if m2 else tail
+    n0 = int(m.group(1))
+    tm = TOTAL_RE.search(tail)
+    parts = [int(x) for x in PART_RE.findall(tail)]
+    if tm:
+        total = int(tm.group(1))
+        if len(parts) >= 2:
+            s = sum(parts)
+            if s != total:
+                return total, "sum_mismatch parts=%s sum=%d total=%d" % ("+".join(map(str, parts)), s, total)
+        return total, None
+    if len(parts) >= 2:
+        return sum(parts), None
+    return n0, None
 
 
 def check_rev(rev):
@@ -50,12 +102,15 @@ def check_rev(rev):
     files = set(x.strip().replace(chr(92), "/") for x in files_s.splitlines() if x.strip())
     res = {"rev": rev, "declared": None, "actual": len(files), "c1": None,
            "c2_red": [], "c3_advisory": [], "c4_red": []}
-    m = CLAIM_RE.search(msg)
-    if m:
-        # 声明数 = 捕获组里的数字（括号形态可能带全角，用 findall 取首个纯数字）
-        digits = "".join(ch for ch in m.group(1) if ch.isdigit()) or "0"
-        res["declared"] = int(digits)
-        res["c1"] = "ok" if res["declared"] == res["actual"] else "MISMATCH declared=%d actual=%d" % (res["declared"], res["actual"])
+    declared, detail = declared_total(msg)
+    if declared is not None:
+        res["declared"] = declared
+        if detail:
+            res["c1"] = "MISMATCH %s" % detail
+        elif res["declared"] != res["actual"]:
+            res["c1"] = "MISMATCH declared=%d actual=%d" % (res["declared"], res["actual"])
+        else:
+            res["c1"] = "ok"
     for line in msg.splitlines():
         for mm in PATH_RE.finditer(line):
             p = mm.group(0).strip("`")
@@ -152,6 +207,15 @@ def selftest():
     cases.append(("t9 零输入 ⇒ UNVERIFIED", verdict_of(None) == "UNVERIFIED"))
     m2 = CLAIM_RE.search("本笔 18 个条目（commit 前现数 = 18）")
     cases.append(("t10 声明数可提取且=18", bool(m2) and m2.group(1).strip() == "18"))
+    cases.append(("t10b 合计句式：153 新增 + 38 修改，合计 191 件 → 191",
+                  declared_total("本笔 153 新增 + 38 修改，合计 191 件 / 16.7MB。") == (191, None)))
+    cases.append(("t10c 无合计但有分项和：5 新增 + 3 修改 → 8",
+                  declared_total("本笔 5 新增 + 3 修改。") == (8, None)))
+    cases.append(("t10d 分项和与合计不等 ⇒ 必须报矛盾",
+                  declared_total("本笔 9 新增 + 1 修改，合计 11 件。")[0] == 11
+                  and bool(declared_total("本笔 9 新增 + 1 修改，合计 11 件。")[1])))
+    cases.append(("t10e 普通声明仍取首个数字：本笔 18 个条目 → 18",
+                  declared_total("本笔 18 个条目（commit 前现数 = 18）") == (18, None)))
     r4 = mk(1, 1)
     r4["c4_red"] = [{"file": "06-benchmark/x.md", "claim": "卡先落", "line": 3}]
     cases.append(("t11 C4 非空 ⇒ RED", verdict_of(r4) == "RED"))

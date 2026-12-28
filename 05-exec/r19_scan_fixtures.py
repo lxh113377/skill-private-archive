@@ -152,14 +152,17 @@ def layer_b():
     j_excl = tmp / "drift_excl.json"
     j_ctrl = tmp / "drift_ctrl.json"
 
+    # 窗口用 365 天而非 30 天：这两条是「真规则仍被抓」的活体对照组，30 天窗口在仓休眠
+    # 超过 30 天后会因没有 SKILL.md 命中而假红（项目一轮停摆 35 天即触发）。控制的是判据
+    # 是否仍抓真规则，不是当前活跃度；窗口放大不改变排除机制（part 件对照组仍可验证）。
     p = run_tool("cumulative_drift_scan.py",
-                 ["--days", "30", "--threshold", "5", "--json", str(j_excl)])
+                 ["--days", "365", "--threshold", "5", "--json", str(j_excl)])
     if p.returncode not in (0, 1) or not j_excl.exists():
         check("layerb: drift 扫描可跑", False, (p.stderr or p.stdout)[-200:])
         return
     excl = json.loads(j_excl.read_text(encoding="utf-8"))
     p2 = run_tool("cumulative_drift_scan.py",
-                  ["--days", "30", "--threshold", "5", "--no-exclude", "--json", str(j_ctrl)])
+                  ["--days", "365", "--threshold", "5", "--no-exclude", "--json", str(j_ctrl)])
     ctrl = json.loads(j_ctrl.read_text(encoding="utf-8")) if j_ctrl.exists() else {}
 
     def ruleish_paths(doc):

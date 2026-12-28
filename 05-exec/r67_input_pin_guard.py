@@ -45,11 +45,14 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_DECL = r"C:\Users\37533\Desktop\workspace\焚诀\eval\truth_constants.json"
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import _lib  # noqa: E402  (同目录共用库：路径解析单一来源)
+DEFAULT_DECL = _lib.TRUTH_CONSTANTS
 DEFAULT_LEDGER = os.path.join(os.path.dirname(HERE), "06-benchmark", "input_pins.jsonl")
 # 焚诀仓：本仓的已知外部依赖（项目 AGENTS.md「外部依赖」段登记），无法从 truth_constants 反推，
 # 故作为**具名常量**列出并写明来源，而不是从别处抄一份清单（X-26）。
-FENJUE_ROOT = r"C:\Users\37533\Desktop\workspace\焚诀"
+FENJUE_ROOT = _lib.FENJUE_ROOT
 
 
 def _no_bom_json(path):

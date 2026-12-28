@@ -25,6 +25,36 @@ import re
 from datetime import datetime, timedelta
 
 
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.dirname(_HERE)
+
+
+def find_fenjue_root():
+    """定位同侪仓「焚诀」根目录，避免把旧工作区绝对路径写死。
+
+    优先级：环境变量 FENJUE_ROOT → 当前工作区同侪路径（workspace/others/焚诀）→
+    旧桌面路径（workspace/焚诀，仅作兼容）。只接受含 eval/ 的真实仓，防止被同名空壳目录误命中。
+    """
+    cands = []
+    env = os.environ.get("FENJUE_ROOT", "").strip()
+    if env:
+        cands.append(env)
+    cands.extend([
+        os.path.normpath(os.path.join(_REPO_ROOT, "..", "..", "焚诀")),
+        os.path.normpath(os.path.join(_REPO_ROOT, "..", "焚诀")),
+        os.path.join(os.path.expanduser("~"), "Desktop", "workspace", "焚诀"),
+    ])
+    for c in cands:
+        if os.path.isdir(os.path.join(c, "eval")):
+            return c
+    return cands[0]
+
+
+FENJUE_ROOT = find_fenjue_root()
+FENJUE_EVAL = os.path.join(FENJUE_ROOT, "eval")
+TRUTH_CONSTANTS = os.path.join(FENJUE_EVAL, "truth_constants.json")
+
+
 def force_utf8_stdout():
     try:
         sys.stdout.reconfigure(encoding="utf-8")
@@ -82,10 +112,9 @@ def backup_file(path, backup_dir):
 # 禁再出现「单口径裸数字」：任何技能计数必须三口径并排 + 附取值命令。
 # ---------------------------------------------------------------------------
 
-REGISTRY_MANIFEST = os.path.join(
-    r"C:\Users\37533\Desktop\workspace\焚诀", "skill", "registry", "disk_manifest.json")
-REGISTRY_CMD = (r'python "C:\Users\37533\Desktop\workspace\焚诀\eval\verify_truth_consistency.py"'
-                "  # 取 C1 行")
+REGISTRY_MANIFEST = os.path.join(FENJUE_ROOT, "skill", "registry", "disk_manifest.json")
+REGISTRY_CMD = ('python "%s"  # 取 C1 行'
+                % os.path.join(FENJUE_EVAL, "verify_truth_consistency.py"))
 
 
 def registry_denominator(manifest_path=None):

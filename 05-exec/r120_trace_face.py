@@ -29,7 +29,11 @@ import re
 import sys
 from datetime import datetime
 
-TRACE = r'C:\Users\37533\Desktop\workspace\焚诀\eval\route_trace.jsonl'
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import _lib  # noqa: E402  (同目录共用库：路径解析单一来源)
+TRACE = os.path.join(_lib.FENJUE_EVAL, 'route_trace.jsonl')
 
 # r120 实测噪声串形态（111 个 LOW 里 108 个命中）；新增形态只增不减
 NOISE_PATTERNS = [

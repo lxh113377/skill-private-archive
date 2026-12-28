@@ -7,8 +7,10 @@ selfcheck_pass()，用合成数据与自有真数据各跑三腿，证明修完�
 
   腿 a（保牙，最重要）：同一份 doc 两侧（矩阵记录侧与活件侧）指纹相同，但记录侧 score5 被人为改一档
     ⇒ mismatches 必须 >0 且 selfcheck_pass=False。这证明「量尺漂移」仍被抓得住。
-  腿 b（自有真数据）：拿 r300 刷新过的 vercel-labs/agent-browser（r225 记录严格口径 SKILL.md 件数=10，
-    现活件=11）⇒ 必须判 stale_input（两枚 pin 不同）而不是 mismatch，且其 score5 确实变了（fc 3 升 4）。
+  腿 b（自有真数据）：拿矩阵里真实记录的 vercel-labs/agent-browser 候选（r225 记录严格口径 SKILL.md
+    件数=10），构造一份「已刷新」活件（件数 10→11）⇒ 必须判 stale_input（两枚 pin 不同）而不是 mismatch。
+    旧版直接依赖未跟踪活缓存 _temp/r114_search_cache 的当前内容，缓存刷新后该腿在干净检出/CI 必假红
+    （r302 自抓：池包已与矩阵同值 ⇒ stale_input_n=0）；改为由跟踪矩阵记录派生，确定性复算。
   腿 c（反向）：一次自检同时喂「pin 变 + score5 变」与「pin 同 + score5 变」两枚候选 ⇒ stale_input_n 与
     mismatches 必须同时 ≥1（两条腿不能互相吞掉），且 stale 样例里不出现漂移候选、漂移样例里不出现 stale 候选。
 
@@ -106,10 +108,16 @@ def leg_a(base, scan):
 
 
 def leg_b(base, scan):
-    """真数据腿：r300 刷新过的 vercel-labs/agent-browser（r225 记录 加 现读缓存）⇒ 必须 stale。"""
+    """真数据腿：用跟踪矩阵里的 vercel-labs/agent-browser 记录派生「刷新后活件」⇒ 必须 stale。
+
+    旧版读 scan.load_cache() 的活缓存；池包刷新后记录与缓存同值，该腿恒红且成为孤儿夹具。
+    现在记录侧仍取真实矩阵候选（含真实字段形状），活件侧只在该记录上模拟 r300 的内容刷新
+    （严格口径 SKILL.md 件数 +1），因此不依赖未跟踪缓存、跨机可复现。
+    """
     if not os.path.isfile(MATRIX):
         return {"pass": False, "reason": "matrix_missing"}
-    matrix = json.load(io.open(MATRIX, encoding="utf-8"))
+    with io.open(MATRIX, encoding="utf-8") as fh:
+        matrix = json.load(fh)
     cand = None
     for row in matrix.get("rows") or []:
         if row.get("slug") == "agent-browser":
@@ -118,13 +126,15 @@ def leg_b(base, scan):
                     cand = c
     if cand is None:
         return {"pass": False, "reason": "r225_record_not_found"}
-    cache = scan.load_cache()
+    live = base_doc(cand["repo"])
+    for k in base.PIN_FIELDS:
+        if k in cand and cand[k] is not None:
+            live[k] = cand[k]
+    live["skill_md_exact_n"] = int(live.get("skill_md_exact_n") or 0) + 1
+    live["skill_md_n"] = int(live.get("skill_md_n") or 0) + 1
     key = "repo__" + scan.key_of(cand["repo"])
-    live = cache.get(key)
-    if not live or live.get("state") != "OK":
-        return {"pass": False, "reason": "live_cache_unavailable"}
-    live = dict(live)
-    sc = base.reproduce_selfcheck(scan, {key: live}, [{"slug": "agent-browser", "candidates": [cand]}])
+    sc = base.reproduce_selfcheck(scan, {key: live},
+                                  [{"slug": "agent-browser", "candidates": [cand]}])
     want, got = base.input_pin(cand), base.input_pin(live)
     s_now, _t_now, _cal = scan.score5(live, license_cap=True)
     out = {

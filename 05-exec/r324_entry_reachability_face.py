@@ -15,8 +15,11 @@ GENERATED_INSTRUCTION_REF（指令式创建，仅 nested 口径会出现）。�
 import argparse, fnmatch, json, os, re, subprocess, sys
 
 ROOT = "D:/global_skills"
-OUT = os.path.dirname(os.path.abspath(__file__))  # 旧件用 OUT 做 RECON 路径基准；本件保留定义防 NameError      # 受管根，可被 --managed-root 覆盖
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = HERE                     # 旧件用 OUT 做 RECON 路径基准；本件保留定义防 NameError      # 受管根，可被 --managed-root 覆盖
 OUT_DEFAULT = ""               # 无默认输出件；--json 显式给
+BASELINE = os.path.normpath(os.path.join(HERE, "..", "06-benchmark", "absorption_baseline_face.json"))
+RECON_ROWS = os.path.normpath(os.path.join(HERE, "..", "_temp", "r319a", "_recon_rows.json"))
 
 # 断链/孤儿判定用到的字符白名单（逐字抄自旧件，改动即变口径）
 BS = chr(92)
@@ -167,8 +170,9 @@ def upstream_excludes():
     """吸收基线一手数据 => 上游仓库名 + 上游目录前缀集（引用上游布局的不算本仓断链）。"""
     names, dirs = set(), set()
     try:
-        pairs = json.load(open(BASELINE, encoding="utf-8"))["pairs"]
-    except Exception as e:
+        with open(BASELINE, encoding="utf-8") as fh:
+            pairs = json.load(fh)["pairs"]
+    except Exception:
         return names, dirs
     for p in pairs:
         repo = (p.get("repo") or "").strip()
@@ -312,7 +316,8 @@ def unquote(p):
 def head_tree():
     """HEAD 全树 {path: bytes}：优先复用前臂侦察件（禁重做侦察），缺件才退化成 ls-tree HEAD。"""
     try:
-        rows = json.load(open(RECON_ROWS, encoding="utf-8"))
+        with open(RECON_ROWS, encoding="utf-8") as fh:
+            rows = json.load(fh)
         out = {}
         for r in rows:
             out[unquote(r["path"])] = int(r.get("size") or 0)
@@ -378,7 +383,7 @@ def tree_clean(rev):
 
 
 def main():
-    global ROOT
+    global ROOT, BASELINE
     ap = argparse.ArgumentParser()
     ap.add_argument("--closure", choices=["top", "nested"], default="top")
     ap.add_argument("--managed-root", default=ROOT)
@@ -404,6 +409,7 @@ def main():
         # 缺输入禁读成 0（R247）
         print("[R324:ENTRY] rc=2 UNVERIFIED 吸收基线缺失: " + blp)
         return 2
+    BASELINE = blp
     head_files = tree_clean("HEAD")
     if not head_files:
         print("[R324:ENTRY] rc=2 UNVERIFIED 树为空（HEAD 读不到，禁读成 0 孤儿）")

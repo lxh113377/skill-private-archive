@@ -20,7 +20,11 @@ import sys
 import tempfile
 import time
 
-DEFAULT_TRUTH = r"C:\Users\37533\Desktop\workspace\焚诀\eval\truth_constants.json"
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import _lib  # noqa: E402  (同目录共用库：路径解析单一来源)
+DEFAULT_TRUTH = _lib.TRUTH_CONSTANTS
 DEFAULT_TREE = r"D:\global_skills"
 # 第二出口候选。r103 实测：该项是 Junction → DEFAULT_TREE（samefile=True / st_ino 相同），
 # 故不再叫 MARKET_ROOT —— 名字本身曾把 r97 带进「两个独立出口」的错误前提。

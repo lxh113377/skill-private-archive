@@ -29,6 +29,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import _lib  # noqa: E402  (同目录共用库：路径解析单一来源)
 BENCH = os.path.join(ROOT, "06-benchmark")
 TOKEN = "[GATE:fixture-pass]"
 FAIL_TOKEN = "[GATE:fixture-fail]"
@@ -160,7 +163,7 @@ def legs_route_real(mod):
           and bool(f.get("conservation_ok")))
     check("r7_real_artifact_conservation", ok, json.dumps(f, ensure_ascii=False)[:200])
     # 每一行的 state 必须与它自己的 expected/registry 判定一致（不信任自述）
-    reg_path = os.path.join(r"C:\Users\37533\Desktop\workspace\焚诀",
+    reg_path = os.path.join(_lib.FENJUE_ROOT,
                             "skill", "registry", "unified-skills-index.json")
     if not os.path.isfile(reg_path):
         return check("r8_row_state_consistent", False, "注册表缺失")

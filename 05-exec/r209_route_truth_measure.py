@@ -28,7 +28,10 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-EV = "C:/Users/37533/Desktop/workspace/\u711a\u8bc0/eval"
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import _lib  # noqa: E402  (同目录共用库：路径解析单一来源)
+EV = _lib.FENJUE_EVAL
 ROUTER = os.path.join(EV, "unified_router.py")
 PROBES = os.path.join(ROOT, "06-benchmark", "recall_probe_registry.json")
 DEC = json.JSONDecoder()

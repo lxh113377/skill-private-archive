@@ -22,11 +22,14 @@ import json
 import os
 import sys
 
-FW = r'C:\Users\37533\Desktop\workspace\焚诀'
-EVAL = os.path.join(FW, 'eval')
-GS = r'D:\global_skills'
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import _lib  # noqa: E402  (同目录共用库：路径解析单一来源)
+FW = _lib.FENJUE_ROOT
+EVAL = _lib.FENJUE_EVAL
+GS = r'D:\global_skills'
 
 # r135 实测靶：期望件 gsap（description 全英文），抢答件 libreoffice-draw（中文）
 SLUG = 'gsap'

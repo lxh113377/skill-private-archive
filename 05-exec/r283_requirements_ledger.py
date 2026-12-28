@@ -13,13 +13,11 @@ import io
 import json
 import os
 import subprocess
+import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-PY = sys.executable if False else 'C:/Users/37533/.workbuddy/binaries/python/envs/default/Scripts/python.exe'
-
-import sys
 
 def readj(rel):
     p = os.path.join(ROOT, rel)

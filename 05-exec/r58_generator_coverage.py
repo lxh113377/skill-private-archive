@@ -29,6 +29,9 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if os.path.join(ROOT, "05-exec") not in sys.path:
+    sys.path.insert(0, os.path.join(ROOT, "05-exec"))
+import _lib  # noqa: E402  (同目录共用库：路径解析单一来源)
 CONTRACT = os.path.join(ROOT, "05-exec", "schemas", "r19", "baseline-contracts.json")
 BENCH = os.path.join(ROOT, "06-benchmark")
 SCRIPTS = os.path.join(ROOT, "05-exec")
@@ -43,7 +46,7 @@ WRITE_RX = re.compile(r"json\.dump|\bopen\([^)]{0,80}[\"'][wa][+b]?\b|--json|new
 FIXTURE_RX = re.compile(r"fixture|stub|_check\b", re.I)
 # 外部只读依赖根（项目红线：焚诀 eval/ 与 audit/ 只读调用不改）。
 # 不探这一层就会把「生成器在受管根外」误判成本仓死句柄 —— r58 实测 attention_sim_raw_*.json 即此形态。
-EXTERNAL_ROOTS = [("C:/Users/37533/Desktop/workspace/焚诀/audit", "焚诀/audit（只读外部依赖）"),
+EXTERNAL_ROOTS = [(os.path.join(_lib.FENJUE_ROOT, "audit"), "焚诀/audit（只读外部依赖）"),
                   ("D:/global_skills", "受管根 global_skills（只读）")]
 
 
