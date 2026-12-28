@@ -230,11 +230,14 @@ def main():
     def _seed(dirp, stem, n, age_day=30):
         dirp.mkdir(parents=True, exist_ok=True)
         names = []
+        # 固定 2 秒/份的 mtime 阶梯（k 越大越新）：旧写法每份现取 time.time()，Windows 时钟
+        # 粒度约 15ms 下常有多份同 mtime ⇒ 排序并列退化为按名字，t18/t23 随机假红。
+        base = _time.time() - age_day * 86400.0 - n * 2.0
         for k in range(n):
             q = dirp / (stem + ".r214_" + "%06d" % k + ".bak")
             q.write_text("old" + str(k), encoding="utf-8")
-            old = _time.time() - age_day * 86400.0
-            os.utime(str(q), (old, old))        # 过冷却期，才可被处置
+            ts = base + k * 2.0
+            os.utime(str(q), (ts, ts))          # 过冷却期，才可被处置；mtime 与序号同序
             names.append(q.name)
         return sorted(names)
 
