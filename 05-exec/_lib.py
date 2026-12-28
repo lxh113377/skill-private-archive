@@ -42,6 +42,7 @@ def find_fenjue_root():
     cands.extend([
         os.path.normpath(os.path.join(_REPO_ROOT, "..", "..", "焚诀")),
         os.path.normpath(os.path.join(_REPO_ROOT, "..", "焚诀")),
+        os.path.join(os.path.expanduser("~"), "Desktop", "workspace", "others", "焚诀"),
         os.path.join(os.path.expanduser("~"), "Desktop", "workspace", "焚诀"),
     ])
     for c in cands:
